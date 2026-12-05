@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>AVELIOR | ELITE — Digital Business Cards</title>
+<meta property="og:title" content="AVELIOR | ELITE — Digital Business Cards">
+<meta property="og:description" content="Premium digital business cards for professionals and companies.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="AVELIOR ELITE — premium digital business cards for professionals and companies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -61,6 +65,19 @@ label.f span{display:block;font-size:11px;letter-spacing:.14em;text-transform:up
 textarea.inp{height:96px;padding:12px 14px;resize:vertical}
 .inp:focus{border-color:#888}
 .link{background:none;border:0;color:var(--mu);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.onb{position:relative}
+.onb-logout{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--line,rgba(255,255,255,.15));color:var(--mu);font-size:10px;letter-spacing:.2em;padding:7px 12px;border-radius:999px;cursor:pointer}
+.onb-logout:hover{color:inherit;border-color:currentColor}
+.onb-eyebrow{margin:8px 0 16px}
+.onb .logo{margin:32px 0 16px}
+.btn:disabled{opacity:.6;cursor:wait}
+:root{--error:oklch(.7 .18 25)}
+.note.error{color:var(--error)}
+.onb-lead{color:var(--mu);font-size:14px;line-height:1.8;margin:0 0 22px}
+.onb-help{margin-top:26px;padding-top:22px;border-top:1px solid var(--line,rgba(255,255,255,.12));text-align:center}
+.onb-help p{color:var(--mu);font-size:12px;line-height:1.7;margin:0 0 14px}
+.onb-help a{display:inline-block;padding:11px 18px;border:1px solid var(--line,rgba(255,255,255,.2));border-radius:999px;font-size:11px;letter-spacing:.2em;color:inherit;text-decoration:none}
+.onb-help a:hover{background:rgba(255,255,255,.08)}
 .note{font-size:12px;color:var(--mu);line-height:1.6;margin-top:16px}
 /* Dashboard */
 .dash{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
@@ -182,7 +199,26 @@ textarea.inp{height:96px;padding:12px 14px;resize:vertical}
    <form id="forgotForm"><label class="f"><span>Email</span><input class="inp" id="fEmail" type="email" required></label><button class="btn pri" style="width:100%">Send reset link</button></form>
    <div style="text-align:center;margin-top:16px"><button class="link" onclick="showForgot(false)">Back to sign in</button></div>
   </div>
-  <p class="note" id="demoNote">Demo mode: accounts are saved only in this browser until the database is connected.</p>
+ </div>
+</section>
+
+<!-- ACTIVATION -->
+<section id="vActivate" class="view auth" hidden>
+ <div class="panel onb">
+  <button type="button" class="onb-logout" onclick="logout()">LOG OUT</button>
+  <div class="logo">AVELIOR<span>|</span>ELITE</div>
+  <h2>Activate your card</h2>
+  <p class="onb-lead">Enter your physical card’s Card ID and activation code to activate your digital identity.</p>
+  <form id="actForm">
+   <label class="f"><span>Card ID</span><input class="inp" id="actCardId" name="card_code" placeholder="AVE-001" required autocomplete="off" autocapitalize="characters"></label>
+   <label class="f"><span>Activation Code</span><input class="inp" id="actCode" name="activation_code" type="password" placeholder="Enter activation code" required autocomplete="off"></label>
+   <button class="btn pri" style="width:100%" id="actBtn">ACTIVATE CARD</button>
+   <p class="note" id="actMsg" role="status" aria-live="polite" style="margin:12px 0 0;text-align:center" hidden></p>
+  </form>
+  <div class="onb-help">
+   <p>Your Card ID and Activation Code are provided with your physical AVELIOR ELITE card.</p>
+   <a href="https://www.facebook.com/share/19mZFL7FU3/" target="_blank" rel="noopener noreferrer">GET YOUR AVELIOR CARD ↗</a>
+  </div>
  </div>
 </section>
 
@@ -308,14 +344,12 @@ textarea.inp{height:96px;padding:12px 14px;resize:vertical}
 
 <script>
 /*
- AVELIOR | ELITE — standalone frontend.
- LIVE MODE: Supabase Auth, Database (elite_profiles, elite_services) and Storage (elite-media).
- Connect a NEW, separate Supabase project
- (never the original AVELIOR one) using the schema in AVELIOR_ELITE_schema.sql and
- replace the functions in the `api` object below. Only the anon/publishable key may go in this file.
+ AVELIOR | ELITE — frontend connected to the existing Supabase project
+ (Auth, elite_profiles, elite_services, elite-media storage, claim-elite-card function).
+ Only the publishable key is used here. Access control is enforced by the backend; the
+ frontend checks below only steer navigation and are not a security boundary.
 */
 const $=id=>document.getElementById(id);
-const K='avelior_elite_v1';
 const SAMPLE={name:'Adrian Velasco',title:'Founder & Managing Director',company:'Velasco Holdings',slug:'adrian-velasco',about:'We build and manage premium commercial properties across Metro Manila, partnering with brands that value design, location and long-term growth.',phone:'+63 917 555 0123',email:'adrian@velascoholdings.ph',website:'velascoholdings.ph',address:'32nd St., Bonifacio Global City, Taguig',linkedin:'linkedin.com/in/adrianvelasco',facebook:'',instagram:'instagram.com/velascoholdings',tiktok:'',x:'',photo:'',logo:'',
  services:[{id:1,name:'Commercial Leasing',desc:'Prime office and retail spaces in BGC and Makati.',price:'Starts at ₱180,000 / mo',img:''},{id:2,name:'Property Management',desc:'Full-service operations, maintenance and tenant relations.',price:'Custom quote',img:''},{id:3,name:'Investment Advisory',desc:'Market analysis and acquisition strategy for investors.',price:'₱25,000 / session',img:''}]};
 /* ===== SUPABASE CONFIG — paste your values (anon/publishable key only) ===== */
@@ -328,28 +362,25 @@ const session=()=>USER?.email||null;
 const card=()=>CUR||(USER?emptyCard(USER):structuredClone(SAMPLE));
 const setCard=c=>{CUR=c};
 const PF=['slug','name','title','company','about','phone','email','website','address','linkedin','facebook','instagram','tiktok','x'];
-const cardId=id=>'ave-'+String(id||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-function emptyCard(user){const c=Object.fromEntries(PF.map(k=>[k,'']));c.name=user.user_metadata?.full_name||'';c.email=user.email||'';c.slug=slugify(c.name.split(/\s+/)[0]||'card');c.photo='';c.logo='';c.services=[];c.card_id=cardId(user.id);return c}
+/* Physical Card ID comes only from the profile row or a successful activation — never derived from the user's UUID. */
+const cardId=p=>typeof p?.card_id==='string'?p.card_id.trim():'';
+const activated=()=>!!cardId(CUR);
+function emptyCard(user){const c=Object.fromEntries(PF.map(k=>[k,'']));c.name=user.user_metadata?.full_name||'';c.email=user.email||'';c.slug=slugify(c.name.split(/\s+/)[0]||'card');c.photo='';c.logo='';c.services=[];c.card_id='';return c}
 function clearSample(c){for(const k of PF){if(k!=='slug'&&k!=='name'&&k!=='email'&&c[k]&&c[k]===SAMPLE[k])c[k]=''}return c}
-const fromRow=(p,sv)=>{const c={card_id:cardId(p.user_id)};PF.forEach(k=>c[k]=p[k]||'');c.photo=p.photo_url||'';c.logo=p.logo_url||'';c.services=(sv||[]).map(s=>({id:s.id,name:s.name||'',desc:s.description||'',price:s.price||'',img:s.image_url||''}));return c};
-const toRow=c=>{const r={user_id:USER.id};PF.forEach(k=>r[k]=c[k]||null);r.photo_url=c.photo||null;r.logo_url=c.logo||null;return r};
+const fromRow=(p,sv)=>{const c={card_id:cardId(p)};PF.forEach(k=>c[k]=p[k]||'');c.photo=p.photo_url||'';c.logo=p.logo_url||'';c.services=(sv||[]).map(s=>({id:s.id,name:s.name||'',desc:s.description||'',price:s.price||'',img:s.image_url||''}));return c};
+const toRow=c=>{const r={user_id:USER.id};/* card_id is owned by claim-elite-card; never written here */PF.forEach(k=>r[k]=c[k]||null);r.photo_url=c.photo||null;r.logo_url=c.logo||null;return r};
 const slugify=t=>(t||'card').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'card';
+/* Only a non-empty card_id read from elite_profiles proves activation.
+   Loading an account never creates or modifies existing profile rows. */
 async function loadMine(){if(!USER){CUR=null;return}
- const found=await sb.from('elite_profiles').select('*').eq('user_id',USER.id).maybeSingle();
- if(found.error)throw found.error;let p=found.data;
- if(!p){const c=emptyCard(USER),base=c.slug;
-  for(let n=0;n<100;n++){c.slug=n?base+'-'+(n+1):base;
-   const r=await sb.from('elite_profiles').insert(toRow(c)).select().single();
-   if(!r.error){p=r.data;break}
-   if(r.error.code!=='23505')throw r.error;
-   const existing=await sb.from('elite_profiles').select('*').eq('user_id',USER.id).maybeSingle();
-   if(existing.error)throw existing.error;if(existing.data){p=existing.data;break}
-  }
-  if(!p)throw new Error('Unable to reserve a public link name. Please try another name.');
- }
- const{data:sv,error}=await sb.from('elite_services').select('*').eq('user_id',USER.id).order('created_at');if(error)throw error;
- CUR=fromRow(p,sv);const before=JSON.stringify(CUR);clearSample(CUR);
- if(before!==JSON.stringify(CUR)){const saved=await sb.from('elite_profiles').update(toRow(CUR)).eq('user_id',USER.id);if(saved.error)throw saved.error}
+ const userId=USER.id;
+ const found=await sb.from('elite_profiles').select('*').eq('user_id',userId).maybeSingle();
+ if(found.error){CUR=null;throw found.error}
+ if(!USER||USER.id!==userId)return;
+ const p=found.data;if(!p){CUR=null;return}
+ const{data:sv,error}=await sb.from('elite_services').select('*').eq('user_id',userId).order('created_at');
+ if(error){CUR=null;throw error}
+ if(USER?.id===userId)CUR=fromRow(p,sv);
 }
 async function saveProfile(){const{error}=await sb.from('elite_profiles').update(toRow(CUR)).eq('user_id',USER.id);if(error){toast(error.message);return false}return true}
 async function upload(file,kind){const ext=(file.type.split('/')[1]||'jpg').replace('jpeg','jpg'),path=`${USER.id}/${kind}-${Date.now()}.${ext}`;
@@ -362,38 +393,59 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function url(u){if(!u)return'';return /^https?:\/\//i.test(u)?u:'https://'+u}
 
 function go(v,arg){
- ['vLanding','vAuth','vDash','vPublic'].forEach(id=>$(id).hidden=true);
- if(v==='dash'&&!session())v='auth';
+ ['vLanding','vAuth','vActivate','vDash','vPublic'].forEach(id=>$(id).hidden=true);
+ if(v==='dashboard')v='dash';
+ if(v==='auth'&&session())v=activated()?'dash':'activate';
+ if((v==='dash'||v==='activate')&&!session())v='auth';
+ if(v==='dash'&&session()&&!activated())v='activate';
+ if(v==='activate'&&session()&&activated())v='dash';
  if(v==='landing'){$('vLanding').hidden=false;const c=card();$('hcName').textContent=c.name;$('hcTitle').textContent=c.company}
  if(v==='auth'){$('vAuth').hidden=false;authTab(arg||'in');showForgot(false)}
+ if(v==='activate'){$('vActivate').hidden=false;$('actMsg').hidden=true;$('actForm').reset()}
  if(v==='dash'){$('vDash').hidden=false;renderDash()}
  if(v==='public'){$('vPublic').hidden=false;renderPublic()}
  const u=new URL(location.href);u.searchParams.delete('u');
  if(v==='public'){u.searchParams.set('u',viewingPublic||card().slug);u.hash=''}
- else{viewingPublic=null;PUB=null;u.hash={landing:'',auth:'#auth',dash:'#dashboard'}[v]||''}
- history.replaceState(null,'',u.pathname+u.search+u.hash);window.scrollTo(0,0);
+ else{viewingPublic=null;PUB=null;u.hash={landing:'',auth:'#auth',activate:'#activate',dash:'#dashboard'}[v]||''}
+ history.replaceState(null,'',u.pathname+u.search+u.hash);
+ if(window.parent!==window)window.parent.postMessage({type:'elite-navigation',search:u.search,hash:u.hash,title:document.title},location.origin);
+ window.scrollTo(0,0);
 }
 
-/* AUTH (demo) */
+/* AUTH */
 let mode='in';
 function authTab(m){mode=m;$('tIn').classList.toggle('on',m==='in');$('tUp').classList.toggle('on',m==='up');$('fName').hidden=m!=='up';$('aBtn').textContent=m==='up'?'Create account':'Sign in';$('aTitle').textContent=m==='up'?'Create your card':'Welcome back';$('aPass').autocomplete=m==='up'?'new-password':'current-password'}
 function showForgot(on){$('authMain').hidden=on;$('authForgot').hidden=!on}
-async function hash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-$('authForm').onsubmit=async e=>{e.preventDefault();try{const em=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value;
+$('authForm').onsubmit=async e=>{e.preventDefault();const ab=$('aBtn');if(ab.disabled)return;ab.disabled=true;try{const em=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value;
  if(mode==='up'){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname,data:{full_name:$('aName').value.trim()}}});if(error)return toast(error.message);
-  if(!data.session)return toast('Check your email to confirm your account.');USER=data.user;await loadMine();toast('Account created. Welcome to ELITE.');go('dash')}
- else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return toast('Incorrect email or password.');USER=data.user;await loadMine();toast('Signed in.');go('dash')}}catch(er){toast(er.message||'Unable to open your account. Please try again.')}};
+  if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return toast('An account with this email already exists. Please sign in.'),authTab('in');
+  if(!data.session)return toast('Check your email to confirm your account.');USER=data.user;CUR=null;await loadMine();toast(activated()?'Account ready.':'Account created. Activate your card to continue.');go('dash')}
+ else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return toast('Incorrect email or password.');USER=data.user;CUR=null;await loadMine();toast(activated()?'Signed in.':'Activate your card to continue.');go('dash')}}catch(er){toast(er.message||'Unable to open your account. Please try again.')}finally{ab.disabled=false}};
+/* CARD ACTIVATION — calls the existing claim-elite-card Edge Function with the current session token */
+function actMsg(m,err){const el=$('actMsg');el.textContent=m;el.classList.toggle('error',!!err);el.hidden=!m}
+$('actForm').onsubmit=async e=>{e.preventDefault();const cardCode=$('actCardId').value.trim().toUpperCase(),activationCode=$('actCode').value.trim(),btn=$('actBtn');if(btn.disabled)return;
+ if(!cardCode||!activationCode)return actMsg('Enter both your Card ID and Activation Code.',true);
+ btn.disabled=true;btn.textContent='Activating...';actMsg('');
+ try{const{data:{session:ss},error:sessionError}=await sb.auth.getSession();if(sessionError||!ss?.access_token){USER=null;CUR=null;go('auth','in');toast('Your session has expired. Please sign in again.');return}
+  const{data,error}=await sb.functions.invoke('claim-elite-card',{body:{card_code:cardCode,activation_code:activationCode}});
+  if(error){let m=error.message||'Activation failed.';try{const b=await error.context?.json?.();m=b?.error||b?.message||m}catch(_){}throw new Error(m)}
+  if(data&&(data.error||data.success===false))throw new Error(data.error||data.message||'Activation failed.');
+  await loadMine();if(!activated()||cardId(CUR)!==cardCode)throw new Error('Your card could not be confirmed in your profile. Please sign in again or retry activation.');
+  $('actCode').value='';
+  actMsg('Card activated successfully.');toast('Card activated. Welcome to ELITE.');go('dash')}
+ catch(er){actMsg(er.message||'Unable to activate this card. Please check your details and try again.',true)}
+ finally{btn.disabled=false;btn.textContent='ACTIVATE CARD'}};
 $('forgotForm').onsubmit=async e=>{e.preventDefault();const em=e.target.querySelector('input[type=email]')?.value.trim();const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname+'#reset'});toast(error?error.message:'Reset link sent. Check your email.')};
-async function logout(){await sb.auth.signOut();USER=null;CUR=null;toast('Logged out.');go('landing')}
+async function logout(){try{const{error}=await sb.auth.signOut();if(error)throw error;USER=null;CUR=null;PUB=null;viewingPublic=null;$('actForm').reset();$('authForm').reset();$('inqModal').hidden=true;resetSvcForm();toast('Logged out.');go('landing')}catch(er){toast(er.message||'Unable to log out. Please try again.')}}
 
 /* DASHBOARD */
-function tab(t){['overview','profile','services','settings'].forEach(x=>$('p'+x[0].toUpperCase()+x.slice(1)).hidden=x!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,0)}
+function tab(t){if(!session()||!activated())return go('dash');['overview','profile','services','settings'].forEach(x=>$('p'+x[0].toUpperCase()+x.slice(1)).hidden=x!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));window.scrollTo(0,0)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function publicLink(slug){const u=new URL(location.origin+location.pathname);u.searchParams.set('u',slug);return u.href}
+function publicLink(slug){const base=window.parent!==window?window.parent.location.pathname:location.pathname;const u=new URL(location.origin+base);u.searchParams.set('u',slug);return u.href}
 function link(){return publicLink(card().slug)}
 function renderDash(){const c=card();const hr=new Date().getHours();$('hello').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+c.name.split(' ')[0];
  document.querySelectorAll('.dName').forEach(e=>e.textContent=c.name);document.querySelectorAll('.dTitle').forEach(e=>e.textContent=c.company);
- $('dashCardId').textContent=c.card_id||'';$('profileCardId').value=c.card_id||'';
+ $('dashCardId').textContent=c.card_id||'Not activated';$('profileCardId').value=c.card_id||'';
  $('pubLink').textContent=link();$('stSvc').textContent=c.services.length;renderQR();
  const f=['name','title','company','about','phone','email','website','address','photo','logo'];$('stPct').textContent=Math.round(f.filter(k=>c[k]).length/f.length*100)+'%';
  const pf=$('profForm');Object.keys(c).forEach(k=>{if(pf.elements[k])pf.elements[k].value=c[k]});
@@ -429,13 +481,13 @@ function renderPublic(){const c=pubCard();$('pubBar').hidden=!session();
  $('pActs').style.gridTemplateColumns=`repeat(${Math.max(a.length,1)},1fr)`;
  $('pActs').innerHTML=a.map(([h,l,i])=>`<a class="act" href="${esc(h)}" ${i==='web'||i==='map'?'target="_blank" rel="noopener"':''}>${svg(IC[i])}${l}</a>`).join('');
  $('pSvcSec').hidden=!c.services.length;
- $('pSvc').innerHTML=c.services.map(s=>`<div class="pcard">${s.img?`<img src="${s.img}" alt="">`:'<div class="ph"></div>'}<div class="t"><b>${esc(s.name)}</b><p>${esc(s.desc)}</p><div class="row"><span class="price">${esc(s.price)}</span><button class="btn sm" onclick="inquire(${s.id})">Inquire</button></div></div></div>`).join('');
+ $('pSvc').innerHTML=c.services.map(s=>`<div class="pcard">${s.img?`<img src="${s.img}" alt="">`:'<div class="ph"></div>'}<div class="t"><b>${esc(s.name)}</b><p>${esc(s.desc)}</p><div class="row"><span class="price">${esc(s.price)}</span><button class="btn sm" onclick="inquire('${esc(s.id)}')">Inquire</button></div></div></div>`).join('');
  $('pInfo').innerHTML=[['Phone',c.phone],['Email',c.email],['Website',c.website],['Address',c.address]].filter(x=>x[1]).map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
  const so=[['LinkedIn',c.linkedin],['Facebook',c.facebook],['Instagram',c.instagram],['TikTok',c.tiktok],['X',c.x]].filter(x=>x[1]);
  $('pSocSec').hidden=!so.length;$('pSoc').innerHTML=so.map(([k,v])=>`<a href="${esc(url(v))}" target="_blank" rel="noopener">${k}</a>`).join('');
  document.title=c.name+' — '+c.company+' | AVELIOR ELITE'}
 let inqItem=null;
-function inquire(id){const c=pubCard();inqItem=id?c.services.find(s=>s.id===id):null;$('inqFor').textContent=inqItem?'About: '+inqItem.name:'To: '+c.name+', '+c.company;$('inqModal').hidden=false}
+function inquire(id){const c=pubCard();inqItem=id?c.services.find(s=>String(s.id)===String(id)):null;$('inqFor').textContent=inqItem?'About: '+inqItem.name:'To: '+c.name+', '+c.company;$('inqModal').hidden=false}
 $('inqForm').onsubmit=e=>{e.preventDefault();const c=pubCard();if(!c.email)return toast('This business has no email yet.');const sub='Business inquiry'+(inqItem?' — '+inqItem.name:'');const body=`${$('iqMsg').value}\n\nFrom: ${$('iqName').value}\nContact: ${$('iqContact').value}`;location.href=`mailto:${c.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;$('inqModal').hidden=true;e.target.reset()};
 function vcard(){const c=pubCard(),e=s=>String(s||'').replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,'\\n');const [fn,...ln]=c.name.split(' ');
  let v=['BEGIN:VCARD','VERSION:3.0',`N:${e(ln.join(' '))};${e(fn)};;;`,`FN:${e(c.name)}`,`ORG:${e(c.company)}`,`TITLE:${e(c.title)}`];
@@ -448,14 +500,20 @@ $('yr').textContent=new Date().getFullYear();
 async function route(){const h=location.hash;if(h==='#reset'){const p=prompt('Enter your new password (min 6 characters):');if(p){const{error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Password updated.')}history.replaceState(null,'',location.pathname);go(USER?'dash':'landing');return}
  const username=new URLSearchParams(location.search).get('u');
  if(h.startsWith('#/')||(!h&&username)){viewingPublic=h.startsWith('#/')?decodeURIComponent(h.slice(2)):username;await loadPublic(viewingPublic);if(!PUB&&!(CUR&&CUR.slug===viewingPublic))toast('Card not found.');go('public');return}
- viewingPublic=null;if(h==='#dashboard')go('dash');else if(h==='#auth')go('auth');else go('landing')}
+ viewingPublic=null;if(h==='#dashboard')go('dash');else if(h==='#activate')go('activate');else if(h==='#auth')go('auth');else go(USER?'dash':'landing')}
 function renderQR(){const b=$('qrBox');if(!b||!window.qrcode)return;const q=qrcode(0,'M');q.addData(link());q.make();b.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=b.querySelector('svg');if(sv){sv.style.width='180px';sv.style.height='180px'}}
 function dlQR(){if(!window.qrcode)return toast('QR not ready.');const q=qrcode(0,'H');q.addData(link());q.make();const n=q.getModuleCount(),sc=16,m=4,cv=document.createElement('canvas');cv.width=cv.height=(n+m*2)*sc;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#000';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+m)*sc,(r+m)*sc,sc,sc);const a=document.createElement('a');a.download=(card().slug||'avelior')+'-qr.png';a.href=cv.toDataURL('image/png');a.click()}
-sb.auth.onAuthStateChange((ev,ss)=>{if(ev==='PASSWORD_RECOVERY'&&location.hash!=='#reset'){location.hash='#reset'}if(!ss){USER=null;CUR=null}});
+sb.auth.onAuthStateChange((ev,ss)=>{
+ if(ev==='PASSWORD_RECOVERY'){USER=ss?.user||null;if(location.hash!=='#reset')location.hash='#reset';return}
+ if(!ss){const was=!!USER;USER=null;CUR=null;PUB=null;if(was&&(!$('vDash').hidden||!$('vActivate').hidden))go('landing');return}
+ // Defer profile reads until the auth callback releases the client's session lock.
+ if(ev==='SIGNED_IN'&&USER?.id!==ss.user.id){setTimeout(async()=>{try{USER=ss.user;CUR=null;await loadMine();await safeRoute()}catch(er){CUR=null;go('activate');toast(er.message||'Unable to load your profile. Please try again.')}},0)}
+});
 async function safeRoute(){try{await route()}catch(e){toast(e.message||'Unable to load this card. Please try again.')}}
 (async()=>{try{const{data}=await sb.auth.getUser();USER=data?.user||null;if(USER)await loadMine();await safeRoute()}catch(e){go('auth');toast(e.message||'Unable to load your profile. Please try again.')}})();
 window.addEventListener('hashchange',safeRoute);
 window.addEventListener('popstate',safeRoute);
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='elite-route')return;const search=e.data.search,hash=e.data.hash;if(typeof search!=='string'||typeof hash!=='string')return;history.replaceState(null,'',location.pathname+search+hash);safeRoute()});
 </script>
 </body>
 </html>
