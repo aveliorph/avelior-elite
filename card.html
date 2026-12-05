@@ -209,7 +209,7 @@ a { color: var(--text); }
       const cardCode =
         new URLSearchParams(location.search).get("id")?.trim();
 
-      if (!cardCode || !/^AVE-(00[1-9]|0[1-9][0-9]|100)$/.test(cardCode)) {
+      if (!cardCode || !/^(AVE-(00[1-9]|0[1-9][0-9]|100)|ELT-[A-Z0-9]{8})$/.test(cardCode)) {
         showUnavailable(
           "Invalid card link",
           "Please check the card link or contact AVELIOR ELITE support."
